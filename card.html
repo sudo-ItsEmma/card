@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>¿Quieres ser mi Valentín?</title>
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="pregunta">¿Quieres ser mi Valentín?</h1>
+        
+        <div class="gif-container">
+            <img id="gif-actual" src="nervous.gif" alt="Gif tierno">
+        </div>
+
+        <div class="buttons" id="btn-group">
+            <button id="btn-si">¡Sí!</button>
+            <button id="btn-no">No</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const btnSi = document.getElementById('btn-si');
+        const btnNo = document.getElementById('btn-no');
+        const gifActual = document.getElementById('gif-actual');
+        const pregunta = document.getElementById('pregunta');
+        const btnGroup = document.getElementById('btn-group');
+
+        let escalaSi = 1;
+        let intentosNo = 0;
+
+        const mensajesNo = [
+            "¿Estás segura?",
+            "¿De verdad?",
+            "¡Piénsalo otra vez!",
+            "¡No me digas eso!",
+            "Un 'Sí' no te vendría mal...",
+            "¡Anda, por fis!",
+            "Te daré un Skwinkles...",
+            "¡Me vas a hacer llorar!",
+            "Voy a preguntar de nuevo...",
+            "¿Última palabra? :("
+        ];
+
+        function celebrar() {
+            pregunta.innerText = "¡Sabía que dirías que sí! ❤️";
+            gifActual.src = "love.gif";
+            
+            btnGroup.classList.add('hidden');
+
+            const scalar = 4.5; // Tamaño de los corazones
+            const corazon = confetti.shapeFromPath({ 
+                path: 'M167 499c-33-31-105-95-161-143-85-73-95-88-95-152 0-101 84-180 184-180 43 0 92 19 125 49l28 26 28-26c33-30 82-49 125-49 100 0 184 79 184 180 0 64-10 79-95 152-56 48-128 112-161 143l-28 26-28-26z' 
+            });
+
+            const duracion = 5 * 1000; // segundos de lluvia
+            const animacionFinal = Date.now() + duracion;
+
+            const interval = setInterval(function() {
+                const tiempoRestante = animacionFinal - Date.now();
+
+                if (tiempoRestante <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 20 * (tiempoRestante / duracion);
+
+                // Disparo desde la izquierda
+                confetti({
+                    particleCount,
+                    spread: 80,
+                    origin: { x: 0, y: 0.6 },
+                    colors: ['#ff4d6d', '#ff8fa3', '#ffb3c1'],
+                    shapes: [corazon],
+                    scalar: scalar
+                });
+
+                // Disparo desde la derecha
+                confetti({
+                    particleCount,
+                    spread: 80,
+                    origin: { x: 1, y: 0.6 },
+                    colors: ['#ff4d6d', '#ff8fa3', '#ffb3c1'],
+                    shapes: [corazon],
+                    scalar: scalar
+                });
+            }, 250); // Lanza una ráfaga cada 250ms
+        }
+
+        btnNo.addEventListener('click', () => {
+            if (intentosNo === 0) {
+                btnGroup.classList.add('stack-vertical');
+            }
+
+            if (intentosNo < mensajesNo.length) {
+                btnNo.innerText = mensajesNo[intentosNo];
+                
+                escalaSi += 0.5; 
+                btnSi.style.transform = `scale(${escalaSi})`;
+                
+                intentosNo++;
+            } else {
+                btnNo.style.display = 'none';
+            }
+        });
+
+        btnSi.addEventListener('click', celebrar);
+    </script>
+</body>
+</html>
